@@ -1,0 +1,59 @@
+# Dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# Electron Forge & build outputs
+out/
+dist/
+dist-electron/
+build/
+.vite/
+release/
+
+# Logs & diagnostics
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+*.local
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Bundled binaries & runtime caches (yt-dlp / ffmpeg)
+resources/bin/
+binaries/
+*.exe
+!assets/icon.ico
+*.dll
+*.dylib
+*.so
+*.part
+*.ytdl
+*.temp.*
+cookies.txt
+archive.txt
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/*
+!.vscode/extensions.json
+!.vscode/tasks.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Testing & coverage
+coverage/
+*.tsbuildinfo
