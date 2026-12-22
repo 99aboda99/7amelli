@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { useAppSettings, type PageKey } from "./i18n";
+import { useAppSettings, type PageKey } from "../i18n";
 
 type NavItem = {
   key: PageKey;
@@ -21,7 +21,8 @@ const navItems: NavItem[] = [
     key: "Queue",
     icon: (
       <svg {...iconProps}>
-        <path d="M4 6h16M4 12h16M4 18h10" />
+        <path d="M12 3v12m0 0l-4-4m4 4l4-4" />
+        <path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
       </svg>
     ),
   },
@@ -29,9 +30,7 @@ const navItems: NavItem[] = [
     key: "Playlists",
     icon: (
       <svg {...iconProps}>
-        <path d="M9 18V5l12-2v13" />
-        <circle cx="6" cy="18" r="3" />
-        <circle cx="18" cy="16" r="3" />
+        <path d="M4 6h16M4 12h16M4 18h10" />
       </svg>
     ),
   },
@@ -39,8 +38,9 @@ const navItems: NavItem[] = [
     key: "Audio Extract",
     icon: (
       <svg {...iconProps}>
-        <path d="M12 3v12m0 0l-4-4m4 4l4-4" />
-        <path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+        <path d="M9 18V5l12-2v13" />
+        <circle cx="6" cy="18" r="3" />
+        <circle cx="18" cy="16" r="3" />
       </svg>
     ),
   },
@@ -115,7 +115,7 @@ const Sidebar = ({ activePage = "Queue", onSelectPage }: SidebarProps) => {
                 className={`aspect-square object-contain transition-[width,height] duration-200 ${
                   isExpanded ? "w-7 h-7" : "w-8 h-8"
                 }`}
-                src="./src/assets/images/icon.png"
+                src="./assets/images/icon.png"
                 alt="Hameli icon"
               />
             </div>
@@ -144,8 +144,8 @@ const Sidebar = ({ activePage = "Queue", onSelectPage }: SidebarProps) => {
             <img
               src={
                 isHidden
-                  ? "./src/assets/icons/layout-sidebar.svg"
-                  : "./src/assets/icons/layout-sidebar-fill.svg"
+                  ? "assets/icons/layout-sidebar.svg"
+                  : "assets/icons/layout-sidebar-fill.svg"
               }
               alt="sidebar icon"
               className="w-5 h-5 object-contain dark:invert"
@@ -167,7 +167,7 @@ const Sidebar = ({ activePage = "Queue", onSelectPage }: SidebarProps) => {
               onClick={() => onSelectPage?.(item.key)}
               className={`w-full h-10 px-2.5 gap-3 flex items-center rounded-full transition-colors duration-200 border cursor-pointer shrink-0 ${
                 isActive
-                  ? "bg-white border-black/10 text-slate-900 shadow-xs dark:bg-[#10B981]/15 dark:border-[#10B981]/30 dark:text-[#10B981]"
+                  ? "bg-white border-black/10 text-slate-900 shadow-xs dark:bg-[#1E293B]/60 dark:border-white/10 dark:text-[#F8FAFC]"
                   : "border-transparent text-slate-700 hover:bg-white hover:border-black/10 dark:text-[#94A3B8] dark:hover:bg-[#1E293B]/60 dark:hover:text-[#F8FAFC]"
               }`}
             >

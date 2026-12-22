@@ -1,7 +1,7 @@
 import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
-import Sidebar from "./Sidebar";
+import Sidebar from "./UI/Sidebar";
 import Queue from "./UI/Queue";
 import Playlists from "./UI/Playlists";
 import AudioExtract from "./UI/AudioExtract";
@@ -28,7 +28,7 @@ function App() {
   return (
     <div
       dir={direction}
-      className="flex h-dvh w-full overflow-hidden bg-gradient-to-br from-slate-100 via-sky-50/70 to-slate-200 text-slate-800 dark:bg-[#0B0F17] dark:bg-[radial-gradient(ellipse_at_top_right,_#111827_0%,_#0B0F17_55%,_#090D14_100%)] dark:text-[#F8FAFC] transition-colors duration-300"
+      className="flex h-dvh w-full overflow-hidden bg-linear-to-br from-slate-100 via-sky-50/70 to-slate-200 text-slate-800 dark:bg-[#0B0F17] dark:bg-[radial-gradient(ellipse_at_top_right,#111827_0%,#0B0F17_55%,#090D14_100%)] dark:text-[#F8FAFC] transition-colors duration-300"
     >
       <Sidebar activePage={activePage} onSelectPage={setActivePage} />
 

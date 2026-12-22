@@ -17,8 +17,9 @@ const SubtitleMetadata = () => {
   const [metaThumbnail, setMetaThumbnail] = useState(true);
 
   const [cleanFilenames, setCleanFilenames] = useState(true);
+  const [isFinished, setIsFinished] = useState(false);
 
-  return (
+  return isFinished ? (
     <>
       <header className="flex items-center justify-between gap-4">
         <div>
@@ -156,11 +157,31 @@ const SubtitleMetadata = () => {
 
         <div className="flex flex-wrap gap-2">
           {[
-            { label: t.subs.fields.title, active: metaTitle, toggle: () => setMetaTitle((v) => !v) },
-            { label: t.subs.fields.channel, active: metaChannel, toggle: () => setMetaChannel((v) => !v) },
-            { label: t.subs.fields.date, active: metaDate, toggle: () => setMetaDate((v) => !v) },
-            { label: t.subs.fields.description, active: metaDescription, toggle: () => setMetaDescription((v) => !v) },
-            { label: t.subs.fields.thumbnail, active: metaThumbnail, toggle: () => setMetaThumbnail((v) => !v) },
+            {
+              label: t.subs.fields.title,
+              active: metaTitle,
+              toggle: () => setMetaTitle((v) => !v),
+            },
+            {
+              label: t.subs.fields.channel,
+              active: metaChannel,
+              toggle: () => setMetaChannel((v) => !v),
+            },
+            {
+              label: t.subs.fields.date,
+              active: metaDate,
+              toggle: () => setMetaDate((v) => !v),
+            },
+            {
+              label: t.subs.fields.description,
+              active: metaDescription,
+              toggle: () => setMetaDescription((v) => !v),
+            },
+            {
+              label: t.subs.fields.thumbnail,
+              active: metaThumbnail,
+              toggle: () => setMetaThumbnail((v) => !v),
+            },
           ].map((item) => (
             <button
               key={item.label}
@@ -201,6 +222,10 @@ const SubtitleMetadata = () => {
         </button>
       </section>
     </>
+  ) : (
+    <div className="flex w-full h-dvh">
+      <p className="my-auto mx-auto text-3xl font-bold">Comming Soon</p>
+    </div>
   );
 };
 

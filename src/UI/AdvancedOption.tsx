@@ -3,13 +3,16 @@ import { useAppSettings } from "../i18n";
 
 const AdvancedOption = () => {
   const { t } = useAppSettings();
-  const [extraArgs, setExtraArgs] = useState("--no-mtime --sponsorblock-remove all");
+  const [extraArgs, setExtraArgs] = useState(
+    "--no-mtime --sponsorblock-remove all",
+  );
   const [proxy, setProxy] = useState("");
   const [rateLimit, setRateLimit] = useState("");
   const [userAgent, setUserAgent] = useState("");
   const [retries, setRetries] = useState("5");
   const [cookiesPath, setCookiesPath] = useState("");
   const [archivePath, setArchivePath] = useState("");
+  const [isFinished, setIsFinished] = useState(false);
 
   const commandParts = [
     "yt-dlp",
@@ -23,7 +26,7 @@ const AdvancedOption = () => {
     "<URL>",
   ].filter(Boolean);
 
-  return (
+  return isFinished ? (
     <>
       <header className="flex items-center justify-between gap-4">
         <div>
@@ -189,6 +192,10 @@ const AdvancedOption = () => {
         </div>
       </section>
     </>
+  ) : (
+    <div className="flex w-full h-dvh">
+      <p className="my-auto mx-auto text-3xl font-bold">Comming Soon</p>
+    </div>
   );
 };
 

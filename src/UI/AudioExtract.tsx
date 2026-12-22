@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useAppSettings } from "../i18n";
+import { finished } from "node:stream";
 
 const audioFormats = ["MP3", "M4A/AAC", "OPUS", "WAV"] as const;
 const bitrates = ["128k", "192k", "320k"] as const;
@@ -9,16 +10,16 @@ const AudioExtract = () => {
   const [sourceUrl, setSourceUrl] = useState("");
   const [audioFormat, setAudioFormat] =
     useState<(typeof audioFormats)[number]>("MP3");
-  const [bitrate, setBitrate] =
-    useState<(typeof bitrates)[number]>("320k");
+  const [bitrate, setBitrate] = useState<(typeof bitrates)[number]>("320k");
   const [normalizeLoudness, setNormalizeLoudness] = useState(true);
   const [enableTrim, setEnableTrim] = useState(false);
   const [startTime, setStartTime] = useState("00:00");
   const [endTime, setEndTime] = useState("03:30");
+  const [isFinished, setIsFinished] = useState(false);
 
   const isLossless = audioFormat === "WAV";
 
-  return (
+  return isFinished ? (
     <>
       <header className="flex items-center justify-between gap-4">
         <div>
@@ -213,6 +214,10 @@ const AudioExtract = () => {
         </p>
       </section>
     </>
+  ) : (
+    <div className="flex w-full h-dvh">
+      <p className="my-auto mx-auto text-3xl font-bold">Comming Soon</p>
+    </div>
   );
 };
 

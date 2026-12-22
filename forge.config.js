@@ -8,6 +8,7 @@ module.exports = {
   packagerConfig: {
     asar: true,
     icon: "./assets/icon",
+    extraResource: ["./resources/bin"],
   },
   rebuildConfig: {},
   makers: [

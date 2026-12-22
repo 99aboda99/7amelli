@@ -9,10 +9,30 @@ type PlaylistItem = {
 };
 
 const initialItems: PlaylistItem[] = [
-  { id: 1, title: "01. Introduction & Project Setup", duration: "08:12", selected: true },
-  { id: 2, title: "02. Designing the Glassmorphic Sidebar", duration: "14:30", selected: true },
-  { id: 3, title: "03. Integrating yt-dlp in Electron", duration: "19:05", selected: false },
-  { id: 4, title: "04. Handling Playlists & Concurrency", duration: "11:48", selected: false },
+  {
+    id: 1,
+    title: "01. Introduction & Project Setup",
+    duration: "08:12",
+    selected: true,
+  },
+  {
+    id: 2,
+    title: "02. Designing the Glassmorphic Sidebar",
+    duration: "14:30",
+    selected: true,
+  },
+  {
+    id: 3,
+    title: "03. Integrating yt-dlp in Electron",
+    duration: "19:05",
+    selected: false,
+  },
+  {
+    id: 4,
+    title: "04. Handling Playlists & Concurrency",
+    duration: "11:48",
+    selected: false,
+  },
 ];
 
 const Playlists = () => {
@@ -26,6 +46,7 @@ const Playlists = () => {
   const [template, setTemplate] = useState("%(playlist_index)s - %(title)s");
   const [concurrent, setConcurrent] = useState<1 | 2 | 3>(2);
   const [skipFailed, setSkipFailed] = useState(true);
+  const [isFinished, setIsFinished] = useState(false);
 
   const selectedCount = items.filter((i) => i.selected).length;
 
@@ -52,7 +73,7 @@ const Playlists = () => {
     );
   };
 
-  return (
+  return isFinished ? (
     <>
       <header className="flex items-center justify-between gap-4">
         <div>
@@ -248,6 +269,10 @@ const Playlists = () => {
         ))}
       </section>
     </>
+  ) : (
+    <div className="flex w-full h-dvh">
+      <p className="my-auto mx-auto text-3xl font-bold">Comming Soon</p>
+    </div>
   );
 };
 
