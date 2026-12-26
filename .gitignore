@@ -58,6 +58,9 @@ Desktop.ini
 coverage/
 *.tsbuildinfo
 
+# Separate private website & dashboard repo
+web-portal/
+
 # Capacitor Android & mobile build outputs
 mobile/android/local.properties
 mobile/android/.gradle/
