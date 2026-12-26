@@ -9,12 +9,12 @@ import { getServerUrl, setServerUrl } from "../services/mobileBridge";
 type SettingsTab = "general" | "paths" | "updates";
 
 const OUTPUT_DIR_KEY = "hamali.outputDir";
-const DEFAULT_OUTPUT_DIR = "";
+const DEFAULT_OUTPUT_DIR = "Downloads/Hameli";
 
 const getStoredOutputDir = () => {
   const saved = localStorage.getItem(OUTPUT_DIR_KEY) ?? "";
-  if (/^C:[\\/]+Users[\\/]+Downloads/i.test(saved.trim())) {
-    localStorage.removeItem(OUTPUT_DIR_KEY);
+  if (!saved.trim() || /^C:[\\/]+Users[\\/]+Downloads/i.test(saved.trim())) {
+    localStorage.setItem(OUTPUT_DIR_KEY, DEFAULT_OUTPUT_DIR);
     return DEFAULT_OUTPUT_DIR;
   }
   return saved;

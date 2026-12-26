@@ -27,6 +27,7 @@ import { useAppSettings } from "../i18n";
 export { generateId, isValidHttpUrl, parseTimeToSeconds };
 
 const OUTPUT_DIR_KEY = "hamali.outputDir";
+const DEFAULT_MOBILE_OUTPUT_DIR = "Downloads/Hameli";
 
 export type AudioFormatUI = "MP3" | "M4A/AAC" | "OPUS" | "WAV";
 export type AudioBitrateUI = "128k" | "192k" | "320k";
@@ -321,7 +322,9 @@ export const DownloadProvider = ({ children }: { children: ReactNode }) => {
   const enqueueDownloads = useCallback(
     (items: EnqueueItemInput[], concurrency?: number) => {
       if (concurrency) setMaxConcurrency(concurrency);
-      const outputDir = localStorage.getItem(OUTPUT_DIR_KEY) ?? "";
+      const outputDir =
+        localStorage.getItem(OUTPUT_DIR_KEY)?.trim() ||
+        DEFAULT_MOBILE_OUTPUT_DIR;
 
       const newDownloads: ActiveDownload[] = items.map((item) => ({
         id: generateId(),
