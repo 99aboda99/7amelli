@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: hameli-cloud-server
+    runtime: docker
+    plan: free
+    rootDir: server
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "8787"

@@ -108,6 +108,19 @@ function ensureProgressSource(): void {
     source.onmessage = (event) => {
       try {
         const data = JSON.parse(event.data) as DownloadProgress;
+        if (
+          data.status === "done" &&
+          data.id &&
+          typeof document !== "undefined"
+        ) {
+          const link = document.createElement("a");
+          link.href = `${baseUrl}/api/download/file/${encodeURIComponent(data.id)}`;
+          link.download = "";
+          link.style.display = "none";
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        }
         progressListeners.forEach((listener) => {
           try {
             listener(data);
