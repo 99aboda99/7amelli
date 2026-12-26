@@ -40,8 +40,13 @@ const Queue = () => {
 
   const handlePaste = async () => {
     try {
-      const text = await navigator.clipboard.readText();
-      if (text) setQueueUrl(text);
+      const text = (await navigator.clipboard.readText()).trim();
+      if (text) {
+        setQueueUrl(text);
+        if (isValidHttpUrl(text)) {
+          void inspectQueueUrl(text);
+        }
+      }
     } catch {
       showToast("Could not read clipboard", "error");
     }
@@ -51,6 +56,7 @@ const Queue = () => {
     targetUrl = queueUrl,
     targetFormat: FormatOption = queueFormat,
     targetQuality: QualityOption = queueQuality,
+    clearAfter = true,
   ) => {
     const cleanUrl = targetUrl.trim();
     if (!cleanUrl) {
@@ -73,6 +79,10 @@ const Queue = () => {
         options: buildOptions(targetFormat, targetQuality),
       },
     ]);
+    if (clearAfter) {
+      setQueueInspectedInfo(null);
+      setQueueUrl("");
+    }
     showToast("Added to active downloads", "success");
   };
 
@@ -97,11 +107,24 @@ const Queue = () => {
         </span>
       </header>
 
-      <section className="rounded-full bg-slate-50/65 dark:bg-[#111827] backdrop-blur-xs border border-black/10 dark:border-[#1F2937] p-2 flex flex-wrap items-center gap-2 shadow-xs">
+      <section className="rounded-3xl sm:rounded-full bg-slate-50/65 dark:bg-[#111827] backdrop-blur-xs border border-black/10 dark:border-[#1F2937] p-2 flex flex-wrap items-center gap-2 shadow-xs">
         <input
           type="url"
           value={queueUrl}
           onChange={(e) => setQueueUrl(e.target.value)}
+          onPaste={(e) => {
+            const pasted = e.clipboardData.getData("text").trim();
+            if (pasted && isValidHttpUrl(pasted)) {
+              setQueueUrl(pasted);
+              e.preventDefault();
+              void inspectQueueUrl(pasted);
+            }
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              void inspectQueueUrl();
+            }
+          }}
           placeholder="https://www.youtube.com/watch?v=..."
           dir="ltr"
           className="flex-1 min-w-48 bg-transparent px-4 py-2 text-sm text-slate-800 dark:text-[#F8FAFC] placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none"
@@ -118,25 +141,22 @@ const Queue = () => {
         <button
           type="button"
           disabled={queueInspecting}
-          onClick={inspectQueueUrl}
-          className="rounded-full bg-white/75 dark:bg-[#0F172A] border border-black/10 dark:border-[#1E293B] px-4 py-2 text-xs font-medium text-slate-700 dark:text-[#F8FAFC] hover:bg-white dark:hover:bg-[#1E293B] disabled:opacity-60 transition-colors duration-200 cursor-pointer"
+          onClick={() => void inspectQueueUrl()}
+          className="inline-flex items-center gap-2 rounded-full bg-slate-900 dark:bg-[#F1F5F9] px-5 py-2 text-sm font-medium text-white dark:text-[#0F172A] hover:bg-slate-800 dark:hover:bg-white disabled:opacity-60 transition-colors duration-200 cursor-pointer"
         >
-          {queueInspecting ? "..." : t.queue.inspect}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => handleStart()}
-          className="rounded-full bg-slate-900 dark:bg-[#F1F5F9] px-6 py-2 text-sm font-medium text-white dark:text-[#0F172A] hover:bg-slate-800 dark:hover:bg-white transition-colors duration-200 cursor-pointer"
-        >
-          {t.queue.download}
+          {queueInspecting && (
+            <span className="w-3.5 h-3.5 rounded-full border-2 border-current border-t-transparent animate-spin" />
+          )}
+          {t.queue.inspect}
         </button>
       </section>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1 rounded-full bg-slate-50/65 dark:bg-[#0F172A] backdrop-blur-xs border border-black/10 dark:border-[#1E293B] p-1">
-            {(["Best", "1080p", "720p"] as const).map((q) => (
+          <div className="flex flex-wrap items-center gap-1 rounded-full bg-slate-50/65 dark:bg-[#0F172A] backdrop-blur-xs border border-black/10 dark:border-[#1E293B] p-1">
+            {(
+              ["Best", "1080p", "720p", "480p", "360p", "240p", "144p"] as const
+            ).map((q) => (
               <button
                 key={q}
                 type="button"
@@ -180,15 +200,15 @@ const Queue = () => {
       </div>
 
       {queueInspectedInfo && (
-        <section className="rounded-3xl bg-slate-50/65 dark:bg-[#111827] backdrop-blur-xs border border-black/10 dark:border-[#1F2937] p-4 flex items-center gap-4">
+        <section className="rounded-3xl bg-slate-50/65 dark:bg-[#111827] backdrop-blur-xs border border-black/10 dark:border-[#1F2937] p-4 flex flex-col sm:flex-row sm:items-center gap-4">
           {queueInspectedInfo.thumbnail ? (
             <img
               src={queueInspectedInfo.thumbnail}
               alt={queueInspectedInfo.title ?? "Thumbnail"}
-              className="w-32 h-20 rounded-2xl object-cover border border-black/10 dark:border-[#1E293B] shrink-0"
+              className="w-full sm:w-32 h-40 sm:h-20 rounded-2xl object-cover border border-black/10 dark:border-[#1E293B] shrink-0"
             />
           ) : (
-            <div className="w-32 h-20 rounded-2xl bg-slate-200/80 dark:bg-[#0F172A] border border-black/10 dark:border-[#1E293B] shrink-0 flex items-center justify-center text-xs text-slate-500 dark:text-[#94A3B8]">
+            <div className="w-full sm:w-32 h-40 sm:h-20 rounded-2xl bg-slate-200/80 dark:bg-[#0F172A] border border-black/10 dark:border-[#1E293B] shrink-0 flex items-center justify-center text-xs text-slate-500 dark:text-[#94A3B8]">
               {t.queue.thumbnail}
             </div>
           )}
@@ -208,10 +228,10 @@ const Queue = () => {
           </div>
           <button
             type="button"
-            onClick={() => setQueueInspectedInfo(null)}
-            className="rounded-full bg-white/75 dark:bg-[#0F172A] border border-black/10 dark:border-[#1E293B] px-3 py-1 text-xs text-slate-600 dark:text-[#94A3B8] hover:bg-white dark:hover:bg-[#1E293B] cursor-pointer"
+            onClick={() => handleStart()}
+            className="rounded-full bg-slate-900 dark:bg-[#F1F5F9] px-5 py-2 text-xs font-medium text-white dark:text-[#0F172A] hover:bg-slate-800 dark:hover:bg-white transition-colors cursor-pointer shrink-0"
           >
-            {t.queue.hide}
+            {t.queue.download}
           </button>
         </section>
       )}
@@ -262,7 +282,7 @@ const Queue = () => {
             {history.map((item) => (
               <div
                 key={item.id}
-                className="rounded-full bg-white/70 dark:bg-[#0F172A] border border-black/10 dark:border-[#1E293B] px-4 py-2 flex items-center justify-between gap-3"
+                className="rounded-2xl sm:rounded-full bg-white/70 dark:bg-[#0F172A] border border-black/10 dark:border-[#1E293B] px-4 py-2 flex flex-wrap items-center justify-between gap-2 sm:gap-3"
               >
                 <p className="text-xs font-medium text-slate-800 dark:text-[#F8FAFC] truncate flex-1">
                   {item.title}
@@ -292,7 +312,13 @@ const Queue = () => {
                           (item.format === "MKV" || item.format === "MP3"
                             ? item.format
                             : "MP4") as FormatOption,
-                          (item.quality === "Best" || item.quality === "720p"
+                          (item.quality === "Best" ||
+                          item.quality === "1080p" ||
+                          item.quality === "720p" ||
+                          item.quality === "480p" ||
+                          item.quality === "360p" ||
+                          item.quality === "240p" ||
+                          item.quality === "144p"
                             ? item.quality
                             : "1080p") as QualityOption,
                         )

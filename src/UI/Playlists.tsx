@@ -89,7 +89,7 @@ const Playlists = () => {
         </span>
       </header>
 
-      <section className="rounded-full bg-slate-50/65 dark:bg-[#111827] backdrop-blur-xs border border-black/10 dark:border-[#1F2937] p-2 flex flex-wrap items-center gap-2 shadow-xs">
+      <section className="rounded-3xl sm:rounded-full bg-slate-50/65 dark:bg-[#111827] backdrop-blur-xs border border-black/10 dark:border-[#1F2937] p-2 flex flex-wrap items-center gap-2 shadow-xs">
         <input
           type="url"
           value={playlistUrl}
@@ -133,6 +133,10 @@ const Playlists = () => {
             <option value="Best">{t.playlists.bestQuality}</option>
             <option value="1080p">1080p HD</option>
             <option value="720p">720p</option>
+            <option value="480p">480p</option>
+            <option value="360p">360p</option>
+            <option value="240p">240p</option>
+            <option value="144p">144p</option>
           </select>
 
           <select

@@ -20,7 +20,7 @@ export const ar = {
     downloading: "جاري التحميل",
     paused: "متوقف مؤقتًا",
     paste: "لصق",
-    inspect: "فحص الرابط",
+    inspect: "بحث",
     download: "تحميل",
     best: "الأفضل",
     saveTo: "الحفظ في",

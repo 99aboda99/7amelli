@@ -83,7 +83,7 @@ type DownloadContextValue = {
   queueInspecting: boolean;
   queueInspectedInfo: InspectUrlResult | null;
   setQueueInspectedInfo: (v: InspectUrlResult | null) => void;
-  inspectQueueUrl: () => Promise<void>;
+  inspectQueueUrl: (overrideUrl?: string) => Promise<void>;
 
   // Playlists page state
   playlistUrl: string;
@@ -362,35 +362,38 @@ export const DownloadProvider = ({ children }: { children: ReactNode }) => {
     await window.hamali.openFolder(outputDir);
   }, []);
 
-  const inspectQueueUrl = useCallback(async () => {
-    const cleanUrl = queueUrl.trim();
-    if (!cleanUrl) {
-      showToast("Please enter a URL first", "error");
-      return;
-    }
-    if (!isValidHttpUrl(cleanUrl)) {
-      showToast("Please enter a valid http/https URL", "error");
-      return;
-    }
-
-    setQueueInspecting(true);
-    try {
-      const res = await window.hamali.inspectUrl(cleanUrl);
-      if (!res.ok) {
-        showToast(res.error ?? "Failed to inspect link", "error");
-        setQueueInspectedInfo(null);
+  const inspectQueueUrl = useCallback(
+    async (overrideUrl?: string) => {
+      const cleanUrl = (overrideUrl ?? queueUrl).trim();
+      if (!cleanUrl) {
+        showToast("Please enter a URL first", "error");
         return;
       }
-      setQueueInspectedInfo(res);
-    } catch (err) {
-      showToast(
-        err instanceof Error ? err.message : "Failed to inspect link",
-        "error",
-      );
-    } finally {
-      setQueueInspecting(false);
-    }
-  }, [queueUrl, showToast]);
+      if (!isValidHttpUrl(cleanUrl)) {
+        showToast("Please enter a valid http/https URL", "error");
+        return;
+      }
+
+      setQueueInspecting(true);
+      try {
+        const res = await window.hamali.inspectUrl(cleanUrl);
+        if (!res.ok) {
+          showToast(res.error ?? "Failed to inspect link", "error");
+          setQueueInspectedInfo(null);
+          return;
+        }
+        setQueueInspectedInfo(res);
+      } catch (err) {
+        showToast(
+          err instanceof Error ? err.message : "Failed to inspect link",
+          "error",
+        );
+      } finally {
+        setQueueInspecting(false);
+      }
+    },
+    [queueUrl, showToast],
+  );
 
   const fetchPlaylist = useCallback(async () => {
     const cleanUrl = playlistUrl.trim();

@@ -1,5 +1,6 @@
 import { app, type IpcMainInvokeEvent } from "electron";
 import { execFile, spawn, type ChildProcess } from "node:child_process";
+import fs from "node:fs";
 import path from "node:path";
 import { promisify } from "node:util";
 import type {
@@ -15,6 +16,22 @@ import { getBinariesStatus } from "./binaries";
 
 const execFileAsync = promisify(execFile);
 const activeDownloads = new Map<string, ChildProcess>();
+
+function resolveWritableOutputDir(rawDir: string): string {
+  const trimmed = rawDir.trim();
+  const isBrokenDefault = /^C:[\\/]+Users[\\/]+Downloads/i.test(trimmed);
+  const candidate = !trimmed || isBrokenDefault ? app.getPath("downloads") : trimmed;
+
+  try {
+    fs.mkdirSync(candidate, { recursive: true });
+    fs.accessSync(candidate, fs.constants.W_OK);
+    return candidate;
+  } catch {
+    const fallback = app.getPath("downloads");
+    fs.mkdirSync(fallback, { recursive: true });
+    return fallback;
+  }
+}
 
 function formatDuration(seconds?: number): string {
   if (!seconds || !Number.isFinite(seconds)) return "--:--";
@@ -142,6 +159,8 @@ export function buildYtdlpArgs(
   const args: string[] = [
     "--newline",
     "--continue",
+    "--js-runtimes",
+    "node",
     "-P",
     outputDir,
     "-o",
@@ -286,7 +305,7 @@ export function startDownload(
 ): StartDownloadResult {
   const id = payload.id.trim();
   const url = payload.url.trim();
-  const outputDir = payload.outputDir.trim() || app.getPath("downloads");
+  const outputDir = resolveWritableOutputDir(payload.outputDir);
   const options = payload.options ?? {};
 
   if (!id || !url) {

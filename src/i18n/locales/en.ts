@@ -20,7 +20,7 @@ export const en = {
     downloading: "Downloading",
     paused: "Paused",
     paste: "Paste",
-    inspect: "Inspect Link",
+    inspect: "Search",
     download: "Download",
     best: "Best",
     saveTo: "Save to",

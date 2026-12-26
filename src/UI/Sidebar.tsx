@@ -44,20 +44,22 @@ const Sidebar = ({ activePage = "Queue", onSelectPage }: SidebarProps) => {
   const activeCount = runningDownloads.length;
 
   return (
-    <div
-      className={`h-dvh shrink-0 transition-[width] duration-300 ease-out ${
-        isHidden ? "w-16" : "w-60"
-      }`}
-    >
+    <>
+      {/* Desktop Sidebar */}
+      <div
+        className={`hidden md:block h-dvh shrink-0 transition-[width] duration-300 ease-out ${
+          isHidden ? "w-16" : "w-60"
+        }`}
+      >
       <aside
         onMouseLeave={() => setIsHovered(false)}
         className={`${
           isHidden
             ? `fixed top-0 z-30 ${isRtl ? "right-0" : "left-0"}`
             : "relative z-30"
-        } flex flex-col text-start bg-slate-50/65 dark:bg-[rgba(15,23,42,0.78)] p-[11px] backdrop-blur-md ${
+        } flex flex-col text-start bg-white/75 dark:bg-slate-800/75 p-[11px] backdrop-blur-md ${
           isRtl ? "rounded-l-3xl" : "rounded-r-3xl"
-        } h-dvh gap-2.5 border border-black/10 dark:border-[#1E293B] transition-[width,box-shadow,background-color] duration-300 ease-out overflow-hidden ${
+        } h-dvh gap-2.5 border border-black/10 dark:border-slate-700/70 transition-[width,box-shadow,background-color] duration-300 ease-out overflow-hidden ${
           isExpanded ? "w-60" : "w-16"
         } ${isHidden && isHovered ? "shadow-2xl" : ""}`}
       >
@@ -126,8 +128,8 @@ const Sidebar = ({ activePage = "Queue", onSelectPage }: SidebarProps) => {
                   isExpanded ? "pe-3" : "p-0"
                 } ${
                   isActive
-                    ? "bg-slate-700/10 border-slate-700/15 text-slate-900 dark:bg-slate-700/10 dark:border-slate-700/40 dark:text-[#F8FAFC]"
-                    : "border-transparent text-slate-700 hover:bg-slate-700/5 hover:border-slate-700/10 dark:text-[#94A3B8] dark:hover:bg-[#1E293B]/60 dark:hover:text-[#F8FAFC]"
+                    ? "bg-slate-200/70 border-slate-300/60 text-slate-900 dark:bg-slate-400/15 dark:border-slate-400/25 dark:text-[#F8FAFC]"
+                    : "border-transparent text-slate-700 hover:bg-slate-200/40 hover:border-slate-300/40 dark:text-slate-300 dark:hover:bg-slate-700/50 dark:hover:text-[#F8FAFC]"
                 }`}
               >
                 <span className="relative w-[38px] h-[38px] shrink-0 flex items-center justify-center">
@@ -167,7 +169,37 @@ const Sidebar = ({ activePage = "Queue", onSelectPage }: SidebarProps) => {
           }}
         />
       </aside>
-    </div>
+      </div>
+
+      {/* Mobile Bottom Navigation Bar */}
+      <nav className="flex md:hidden fixed bottom-3 inset-x-3 z-40 rounded-full bg-white/80 dark:bg-slate-800/85 backdrop-blur-md border border-black/10 dark:border-slate-700/70 px-2 py-1.5 items-center justify-around shadow-xl">
+        {navItems.map((item) => {
+          const isActive = activePage === item.key;
+          const label = t.nav[item.key];
+          const showDownloadBadge = item.key === "Queue" && activeCount > 0;
+          return (
+            <button
+              key={item.key}
+              type="button"
+              aria-label={label}
+              onClick={() => onSelectPage?.(item.key)}
+              className={`relative w-10 h-10 rounded-full flex items-center justify-center border transition-colors cursor-pointer ${
+                isActive
+                  ? "bg-slate-200/80 border-slate-300/70 text-slate-900 dark:bg-slate-400/15 dark:border-slate-400/25 dark:text-[#F8FAFC]"
+                  : "border-transparent text-slate-600 dark:text-slate-300"
+              }`}
+            >
+              {item.icon}
+              {showDownloadBadge && (
+                <span className="absolute top-0.5 end-0.5 min-w-4 h-4 px-1 rounded-full bg-slate-800 dark:bg-slate-200 text-[9px] font-bold text-white dark:text-slate-900 flex items-center justify-center">
+                  {activeCount}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </nav>
+    </>
   );
 };
 

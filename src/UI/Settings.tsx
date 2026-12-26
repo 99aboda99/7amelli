@@ -8,7 +8,16 @@ import UpdatesSettings from "./Settings/UpdatesSettings";
 type SettingsTab = "general" | "paths" | "updates";
 
 const OUTPUT_DIR_KEY = "hamali.outputDir";
-const DEFAULT_OUTPUT_DIR = "C:/Users/Downloads/Hamali";
+const DEFAULT_OUTPUT_DIR = "";
+
+const getStoredOutputDir = () => {
+  const saved = localStorage.getItem(OUTPUT_DIR_KEY) ?? "";
+  if (/^C:[\\/]+Users[\\/]+Downloads/i.test(saved.trim())) {
+    localStorage.removeItem(OUTPUT_DIR_KEY);
+    return DEFAULT_OUTPUT_DIR;
+  }
+  return saved;
+};
 
 const Settings = () => {
   const { setLanguage, setDirection, setTheme, t } = useAppSettings();
@@ -18,9 +27,7 @@ const Settings = () => {
   const [autoUpdate, setAutoUpdate] = useState(true);
   const [linkPolicy, setLinkPolicy] = useState<"auto" | "manual">("auto");
 
-  const [outputDir, setOutputDir] = useState<string>(() => {
-    return localStorage.getItem(OUTPUT_DIR_KEY) ?? DEFAULT_OUTPUT_DIR;
-  });
+  const [outputDir, setOutputDir] = useState<string>(getStoredOutputDir);
   const [binaries, setBinaries] = useState<BinariesStatus | null>(null);
   const [versions, setVersions] = useState<BinariesVersions | null>(null);
   const [checkingVersions, setCheckingVersions] = useState(false);

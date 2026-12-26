@@ -44,7 +44,7 @@ const PathsSettings = ({
             dir="ltr"
             className="flex-1 text-xs text-slate-800 dark:text-[#F8FAFC] truncate select-all"
           >
-            {outputDir}
+            {outputDir || "System Downloads"}
           </p>
           <button
             type="button"

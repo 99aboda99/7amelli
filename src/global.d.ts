@@ -57,7 +57,14 @@ export interface DownloadDone {
 }
 
 export type FormatOption = "MP4" | "MKV" | "MP3";
-export type QualityOption = "Best" | "1080p" | "720p";
+export type QualityOption =
+  | "Best"
+  | "1080p"
+  | "720p"
+  | "480p"
+  | "360p"
+  | "240p"
+  | "144p";
 
 export type HistoryItem = {
   id: string;
