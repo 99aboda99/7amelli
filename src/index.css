@@ -32,3 +32,33 @@
   --text-secondary: #94a3b8;
   --accent-emerald: #10b981;
 }
+
+@keyframes glassToastIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes glassToastOut {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.97);
+  }
+}
+
+.animate-glass-toast-in {
+  animation: glassToastIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-glass-toast-out {
+  animation: glassToastOut 0.22s ease-in forwards;
+}

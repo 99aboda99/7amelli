@@ -9,6 +9,8 @@ import SubtitleMetadata from "./UI/SubtitleMetadata";
 import AdvancedOption from "./UI/AdvancedOption";
 import Settings from "./UI/Settings";
 import { AppSettingsProvider, useAppSettings, type PageKey } from "./i18n";
+import { DownloadProvider, useDownloads } from "./context/DownloadContext";
+import { GlassToast } from "./UI/components/GlassToast";
 
 declare global {
   interface Window {
@@ -24,12 +26,14 @@ declare global {
 function App() {
   const [activePage, setActivePage] = useState<PageKey>("Queue");
   const { direction } = useAppSettings();
+  const { toast, dismissToast } = useDownloads();
 
   return (
     <div
       dir={direction}
       className="flex h-dvh w-full overflow-hidden bg-linear-to-br from-slate-100 via-sky-50/70 to-slate-200 text-slate-800 dark:bg-[#0B0F17] dark:bg-[radial-gradient(ellipse_at_top_right,#111827_0%,#0B0F17_55%,#090D14_100%)] dark:text-[#F8FAFC] transition-colors duration-300"
     >
+      <GlassToast toast={toast} onDismiss={dismissToast} />
       <Sidebar activePage={activePage} onSelectPage={setActivePage} />
 
       <main className="flex-1 h-dvh overflow-y-auto p-6 flex flex-col gap-5">
@@ -47,7 +51,9 @@ function App() {
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <AppSettingsProvider>
-      <App />
+      <DownloadProvider>
+        <App />
+      </DownloadProvider>
     </AppSettingsProvider>
   </StrictMode>,
 );

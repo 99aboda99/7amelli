@@ -15,8 +15,11 @@ contextBridge.exposeInMainWorld("hamali", {
   checkBinaries: () => ipcRenderer.invoke("binaries:check"),
   getVersions: () => ipcRenderer.invoke("binaries:versions"),
   inspectUrl: (url: string) => ipcRenderer.invoke("link:inspect", url),
+  inspectPlaylist: (url: string) =>
+    ipcRenderer.invoke("playlist:inspect", url),
   pickFolder: (defaultPath?: string) =>
     ipcRenderer.invoke("dialog:pick-folder", defaultPath),
+  pickFile: () => ipcRenderer.invoke("dialog:pick-file"),
   openFolder: (folderPath?: string) =>
     ipcRenderer.invoke("shell:open-folder", folderPath),
   startDownload: (payload: StartDownloadPayload) =>

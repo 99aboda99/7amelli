@@ -1,130 +1,134 @@
-import { useState } from "react";
 import { useAppSettings } from "../i18n";
-
-type PlaylistItem = {
-  id: number;
-  title: string;
-  duration: string;
-  selected: boolean;
-};
-
-const initialItems: PlaylistItem[] = [
-  {
-    id: 1,
-    title: "01. Introduction & Project Setup",
-    duration: "08:12",
-    selected: true,
-  },
-  {
-    id: 2,
-    title: "02. Designing the Glassmorphic Sidebar",
-    duration: "14:30",
-    selected: true,
-  },
-  {
-    id: 3,
-    title: "03. Integrating yt-dlp in Electron",
-    duration: "19:05",
-    selected: false,
-  },
-  {
-    id: 4,
-    title: "04. Handling Playlists & Concurrency",
-    duration: "11:48",
-    selected: false,
-  },
-];
+import { useDownloads } from "../context/DownloadContext";
+import type { FormatOption, QualityOption } from "../global";
 
 const Playlists = () => {
   const { t } = useAppSettings();
-  const [playlistUrl, setPlaylistUrl] = useState("");
-  const [items, setItems] = useState<PlaylistItem[]>(initialItems);
-  const [rangeFrom, setRangeFrom] = useState("1");
-  const [rangeTo, setRangeTo] = useState("4");
-  const [quality, setQuality] = useState("1080p");
-  const [format, setFormat] = useState("MP4");
-  const [template, setTemplate] = useState("%(playlist_index)s - %(title)s");
-  const [concurrent, setConcurrent] = useState<1 | 2 | 3>(2);
-  const [skipFailed, setSkipFailed] = useState(true);
-  const [isFinished, setIsFinished] = useState(false);
+  const {
+    playlistUrl,
+    setPlaylistUrl,
+    playlistTitle,
+    playlistItems,
+    setPlaylistItems,
+    playlistFetching,
+    playlistQuality,
+    setPlaylistQuality,
+    playlistFormat,
+    setPlaylistFormat,
+    playlistTemplate,
+    setPlaylistTemplate,
+    playlistConcurrent,
+    setPlaylistConcurrent,
+    playlistSkipFailed,
+    setPlaylistSkipFailed,
+    rangeFrom,
+    setRangeFrom,
+    rangeTo,
+    setRangeTo,
+    fetchPlaylist,
+    downloadSelectedPlaylist,
+    showToast,
+  } = useDownloads();
 
-  const selectedCount = items.filter((i) => i.selected).length;
+  const selectedCount = playlistItems.filter((i) => i.selected).length;
 
   const setAll = (selected: boolean) => {
-    setItems((prev) => prev.map((item) => ({ ...item, selected })));
+    setPlaylistItems((prev) => prev.map((item) => ({ ...item, selected })));
   };
 
   const applyRange = () => {
-    const from = Number(rangeFrom) || 1;
-    const to = Number(rangeTo) || items.length;
-    setItems((prev) =>
+    if (playlistItems.length === 0) {
+      showToast("Fetch a playlist first", "error");
+      return;
+    }
+    const from = Number(rangeFrom);
+    const to = Number(rangeTo);
+    if (
+      !Number.isInteger(from) ||
+      !Number.isInteger(to) ||
+      from < 1 ||
+      to < from ||
+      from > playlistItems.length
+    ) {
+      showToast("Enter a valid range (From <= To)", "error");
+      return;
+    }
+    setPlaylistItems((prev) =>
       prev.map((item) => ({
         ...item,
-        selected: item.id >= from && item.id <= to,
+        selected: item.index >= from && item.index <= to,
       })),
     );
   };
 
-  const toggleItem = (id: number) => {
-    setItems((prev) =>
+  const toggleItem = (index: number) => {
+    setPlaylistItems((prev) =>
       prev.map((item) =>
-        item.id === id ? { ...item, selected: !item.selected } : item,
+        item.index === index ? { ...item, selected: !item.selected } : item,
       ),
     );
   };
 
-  return isFinished ? (
+  return (
     <>
       <header className="flex items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
-            {t.playlists.title}
+          <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-[#F8FAFC]">
+            {playlistTitle ? `${t.playlists.title} — ${playlistTitle}` : t.playlists.title}
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-sm text-slate-500 dark:text-[#94A3B8]">
             {t.playlists.subtitle}
           </p>
         </div>
 
-        <span className="inline-flex items-center gap-2 rounded-full bg-slate-50/65 dark:bg-slate-900/65 backdrop-blur-xs border border-black/10 dark:border-white/10 px-4 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
+        <span className="inline-flex items-center gap-2 rounded-full bg-slate-50/65 dark:bg-[#111827] backdrop-blur-xs border border-black/10 dark:border-[#1F2937] px-4 py-1.5 text-xs font-medium text-slate-600 dark:text-[#94A3B8]">
           <span className="w-2 h-2 rounded-full bg-sky-500" />
           {t.playlists.selectedCount
             .replace("{a}", String(selectedCount))
-            .replace("{b}", String(items.length))}
+            .replace("{b}", String(playlistItems.length))}
         </span>
       </header>
 
-      <section className="rounded-full bg-slate-50/65 dark:bg-slate-900/65 backdrop-blur-xs border border-black/10 dark:border-white/10 p-2 flex flex-wrap items-center gap-2 shadow-xs">
+      <section className="rounded-full bg-slate-50/65 dark:bg-[#111827] backdrop-blur-xs border border-black/10 dark:border-[#1F2937] p-2 flex flex-wrap items-center gap-2 shadow-xs">
         <input
           type="url"
           value={playlistUrl}
           onChange={(e) => setPlaylistUrl(e.target.value)}
           placeholder="https://www.youtube.com/playlist?list=..."
           dir="ltr"
-          className="flex-1 min-w-52 bg-transparent px-4 py-2 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none"
+          className="flex-1 min-w-52 bg-transparent px-4 py-2 text-sm text-slate-800 dark:text-[#F8FAFC] placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none"
         />
 
         <button
           type="button"
-          className="rounded-full bg-white/75 dark:bg-slate-800/80 border border-black/10 dark:border-white/10 px-4 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 transition-colors cursor-pointer"
+          disabled={playlistFetching}
+          onClick={fetchPlaylist}
+          className="inline-flex items-center gap-2 rounded-full bg-white/75 dark:bg-[#0F172A] border border-black/10 dark:border-[#1E293B] px-4 py-2 text-xs font-medium text-slate-700 dark:text-[#F8FAFC] hover:bg-white dark:hover:bg-[#1E293B] disabled:opacity-60 transition-colors cursor-pointer"
         >
+          {playlistFetching && (
+            <span className="w-3 h-3 rounded-full border-2 border-current border-t-transparent animate-spin" />
+          )}
           {t.playlists.fetch}
         </button>
 
         <button
           type="button"
-          className="rounded-full bg-slate-900 dark:bg-white px-6 py-2 text-sm font-medium text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-200 transition-colors cursor-pointer"
+          onClick={downloadSelectedPlaylist}
+          className="rounded-full bg-slate-900 dark:bg-[#F1F5F9] px-6 py-2 text-sm font-medium text-white dark:text-[#0F172A] hover:bg-slate-800 dark:hover:bg-white transition-colors cursor-pointer"
         >
           {t.playlists.downloadSelected.replace("{n}", String(selectedCount))}
         </button>
       </section>
 
-      <section className="rounded-3xl bg-slate-50/65 dark:bg-slate-900/65 backdrop-blur-xs border border-black/10 dark:border-white/10 p-4 flex flex-col gap-3">
+      <section className="rounded-3xl bg-slate-50/65 dark:bg-[#111827] backdrop-blur-xs border border-black/10 dark:border-[#1F2937] p-4 flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <select
             aria-label="Playlist quality"
-            value={quality}
-            onChange={(e) => setQuality(e.target.value)}
-            className="rounded-full bg-white/75 dark:bg-slate-800 border border-black/10 dark:border-white/10 px-3.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 outline-none cursor-pointer"
+            value={playlistQuality}
+            onChange={(e) =>
+              setPlaylistQuality(e.target.value as QualityOption)
+            }
+            className="rounded-full bg-white/75 dark:bg-[#0F172A] border border-black/10 dark:border-[#1E293B] px-3.5 py-1.5 text-xs font-medium text-slate-700 dark:text-[#F8FAFC] outline-none cursor-pointer"
           >
             <option value="Best">{t.playlists.bestQuality}</option>
             <option value="1080p">1080p HD</option>
@@ -133,44 +137,44 @@ const Playlists = () => {
 
           <select
             aria-label="Playlist format"
-            value={format}
-            onChange={(e) => setFormat(e.target.value)}
-            className="rounded-full bg-white/75 dark:bg-slate-800 border border-black/10 dark:border-white/10 px-3.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 outline-none cursor-pointer"
+            value={playlistFormat}
+            onChange={(e) => setPlaylistFormat(e.target.value as FormatOption)}
+            className="rounded-full bg-white/75 dark:bg-[#0F172A] border border-black/10 dark:border-[#1E293B] px-3.5 py-1.5 text-xs font-medium text-slate-700 dark:text-[#F8FAFC] outline-none cursor-pointer"
           >
             <option value="MP4">MP4</option>
             <option value="MKV">MKV</option>
             <option value="MP3">MP3</option>
           </select>
 
-          <div className="flex-1 min-w-56 flex items-center gap-2 rounded-full bg-white/75 dark:bg-slate-800 border border-black/10 dark:border-white/10 px-3.5 py-1">
-            <span className="text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
+          <div className="flex-1 min-w-56 flex items-center gap-2 rounded-full bg-white/75 dark:bg-[#0F172A] border border-black/10 dark:border-[#1E293B] px-3.5 py-1">
+            <span className="text-[11px] text-slate-500 dark:text-[#94A3B8] shrink-0">
               {t.playlists.template}
             </span>
             <input
               type="text"
               dir="ltr"
-              value={template}
-              onChange={(e) => setTemplate(e.target.value)}
-              className="w-full bg-transparent text-xs text-slate-800 dark:text-slate-100 outline-none"
+              value={playlistTemplate}
+              onChange={(e) => setPlaylistTemplate(e.target.value)}
+              className="w-full bg-transparent text-xs text-slate-800 dark:text-[#F8FAFC] outline-none"
             />
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-black/5 dark:border-white/10">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-black/5 dark:border-[#1E293B]">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span className="text-xs font-medium text-slate-600 dark:text-[#94A3B8]">
               {t.playlists.concurrent}
             </span>
-            <div className="flex items-center gap-1 rounded-full bg-white/60 dark:bg-slate-800/70 border border-black/10 dark:border-white/10 p-1">
+            <div className="flex items-center gap-1 rounded-full bg-white/60 dark:bg-[#0F172A] border border-black/10 dark:border-[#1E293B] p-1">
               {([1, 2, 3] as const).map((n) => (
                 <button
                   key={n}
                   type="button"
-                  onClick={() => setConcurrent(n)}
-                  className={`rounded-full px-3 py-0.5 text-xs font-medium transition-colors cursor-pointer ${
-                    concurrent === n
-                      ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900"
-                      : "text-slate-600 hover:bg-white dark:text-slate-300 dark:hover:bg-slate-700"
+                  onClick={() => setPlaylistConcurrent(n)}
+                  className={`rounded-full px-3 py-0.5 text-xs font-medium border transition-colors cursor-pointer ${
+                    playlistConcurrent === n
+                      ? "bg-slate-900 border-slate-900 text-white dark:bg-[#1E293B] dark:border-[#475569] dark:text-[#F8FAFC]"
+                      : "border-transparent text-slate-600 hover:bg-white dark:text-[#94A3B8] dark:hover:bg-[#1E293B]/60"
                   }`}
                 >
                   {n}
@@ -181,15 +185,15 @@ const Playlists = () => {
 
           <button
             type="button"
-            onClick={() => setSkipFailed((prev) => !prev)}
+            onClick={() => setPlaylistSkipFailed((prev) => !prev)}
             className={`rounded-full px-4 py-1.5 text-xs font-medium border transition-colors cursor-pointer ${
-              skipFailed
-                ? "bg-white border-black/10 text-slate-900 shadow-xs dark:bg-slate-800 dark:border-white/15 dark:text-white"
-                : "bg-slate-50/50 border-transparent text-slate-500 hover:bg-white dark:bg-slate-800/40 dark:text-slate-400 dark:hover:bg-slate-800"
+              playlistSkipFailed
+                ? "bg-white border-black/10 text-slate-900 shadow-xs dark:bg-[#1E293B] dark:border-[#475569] dark:text-[#F8FAFC]"
+                : "bg-slate-50/50 border-transparent text-slate-500 hover:bg-white dark:bg-[#0F172A] dark:border-[#1E293B] dark:text-[#94A3B8]"
             }`}
           >
             {t.playlists.skipFailed}{" "}
-            {skipFailed ? t.playlists.on : t.playlists.off}
+            {playlistSkipFailed ? t.playlists.on : t.playlists.off}
           </button>
         </div>
       </section>
@@ -199,21 +203,21 @@ const Playlists = () => {
           <button
             type="button"
             onClick={() => setAll(true)}
-            className="rounded-full bg-slate-50/65 dark:bg-slate-900/65 border border-black/10 dark:border-white/10 hover:bg-white dark:hover:bg-slate-800 px-4 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 cursor-pointer"
+            className="rounded-full bg-slate-50/65 dark:bg-[#111827] border border-black/10 dark:border-[#1F2937] hover:bg-white dark:hover:bg-[#1E293B] px-4 py-1.5 text-xs font-medium text-slate-700 dark:text-[#F8FAFC] cursor-pointer"
           >
             {t.playlists.selectAll}
           </button>
           <button
             type="button"
             onClick={() => setAll(false)}
-            className="rounded-full bg-slate-50/65 dark:bg-slate-900/65 border border-black/10 dark:border-white/10 hover:bg-white dark:hover:bg-slate-800 px-4 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 cursor-pointer"
+            className="rounded-full bg-slate-50/65 dark:bg-[#111827] border border-black/10 dark:border-[#1F2937] hover:bg-white dark:hover:bg-[#1E293B] px-4 py-1.5 text-xs font-medium text-slate-700 dark:text-[#F8FAFC] cursor-pointer"
           >
             {t.playlists.deselectAll}
           </button>
         </div>
 
-        <div className="flex items-center gap-1.5 rounded-full bg-slate-50/65 dark:bg-slate-900/65 border border-black/10 dark:border-white/10 px-3 py-1">
-          <span className="text-xs text-slate-500 dark:text-slate-400">
+        <div className="flex items-center gap-1.5 rounded-full bg-slate-50/65 dark:bg-[#111827] border border-black/10 dark:border-[#1F2937] px-3 py-1">
+          <span className="text-xs text-slate-500 dark:text-[#94A3B8]">
             {t.playlists.range}
           </span>
           <input
@@ -221,7 +225,7 @@ const Playlists = () => {
             min={1}
             value={rangeFrom}
             onChange={(e) => setRangeFrom(e.target.value)}
-            className="w-12 rounded-full bg-white/80 dark:bg-slate-800 border border-black/10 dark:border-white/10 px-2 py-0.5 text-xs text-center text-slate-800 dark:text-slate-100 outline-none"
+            className="w-12 rounded-full bg-white/80 dark:bg-[#0F172A] border border-black/10 dark:border-[#1E293B] px-2 py-0.5 text-xs text-center text-slate-800 dark:text-[#F8FAFC] outline-none"
           />
           <span className="text-xs text-slate-400">-</span>
           <input
@@ -229,50 +233,67 @@ const Playlists = () => {
             min={1}
             value={rangeTo}
             onChange={(e) => setRangeTo(e.target.value)}
-            className="w-12 rounded-full bg-white/80 dark:bg-slate-800 border border-black/10 dark:border-white/10 px-2 py-0.5 text-xs text-center text-slate-800 dark:text-slate-100 outline-none"
+            className="w-12 rounded-full bg-white/80 dark:bg-[#0F172A] border border-black/10 dark:border-[#1E293B] px-2 py-0.5 text-xs text-center text-slate-800 dark:text-[#F8FAFC] outline-none"
           />
           <button
             type="button"
             onClick={applyRange}
-            className="rounded-full bg-slate-900 dark:bg-white px-3 py-0.5 text-xs font-medium text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-200 cursor-pointer"
+            className="rounded-full bg-slate-900 dark:bg-[#F1F5F9] px-3 py-0.5 text-xs font-medium text-white dark:text-[#0F172A] hover:bg-slate-800 dark:hover:bg-white cursor-pointer"
           >
             {t.playlists.apply}
           </button>
         </div>
       </div>
 
-      <section className="flex-1 rounded-3xl bg-slate-50/65 dark:bg-slate-900/65 backdrop-blur-xs border border-black/10 dark:border-white/10 p-4 flex flex-col gap-2 overflow-y-auto">
-        {items.map((item) => (
-          <label
-            key={item.id}
-            className={`rounded-full px-4 py-2.5 flex items-center justify-between gap-3 border transition-colors cursor-pointer ${
-              item.selected
-                ? "bg-white/90 border-black/10 shadow-xs dark:bg-slate-800 dark:border-white/15"
-                : "bg-white/40 border-transparent hover:bg-white/70 dark:bg-slate-800/40 dark:hover:bg-slate-800/70"
-            }`}
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <input
-                type="checkbox"
-                checked={item.selected}
-                onChange={() => toggleItem(item.id)}
-                className="w-4 h-4 accent-slate-900 dark:accent-sky-400 rounded-full cursor-pointer"
-              />
-              <span className="text-xs font-medium text-slate-800 dark:text-slate-100 truncate">
-                {item.title}
+      <section className="flex-1 rounded-3xl bg-slate-50/65 dark:bg-[#111827] backdrop-blur-xs border border-black/10 dark:border-[#1F2937] p-4 flex flex-col gap-2 overflow-y-auto">
+        {playlistItems.length === 0 ? (
+          <div className="my-auto py-10 flex flex-col items-center justify-center text-center gap-2">
+            <p className="text-sm font-medium text-slate-700 dark:text-[#F8FAFC]">
+              {t.playlists.fetch}
+            </p>
+            <p className="text-xs text-slate-500 dark:text-[#94A3B8] max-w-sm">
+              {t.playlists.subtitle}
+            </p>
+          </div>
+        ) : (
+          playlistItems.map((item) => (
+            <label
+              key={`${item.index}-${item.id}`}
+              className={`rounded-full px-4 py-2 flex items-center justify-between gap-3 border transition-colors cursor-pointer ${
+                item.selected
+                  ? "bg-white/90 border-black/10 shadow-xs dark:bg-[#1E293B] dark:border-[#475569]"
+                  : "bg-white/40 border-transparent hover:bg-white/70 dark:bg-[#0F172A]/60 dark:hover:bg-[#1E293B]/60"
+              }`}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <input
+                  type="checkbox"
+                  checked={item.selected}
+                  onChange={() => toggleItem(item.index)}
+                  className="w-4 h-4 accent-slate-900 dark:accent-emerald-500 rounded-full cursor-pointer shrink-0"
+                />
+                {item.thumbnail && (
+                  <img
+                    src={item.thumbnail}
+                    alt=""
+                    className="w-11 h-7 rounded-lg object-cover border border-black/10 dark:border-[#1E293B] shrink-0"
+                  />
+                )}
+                <span className="text-[11px] font-semibold text-slate-400 dark:text-[#94A3B8] shrink-0">
+                  #{item.index}
+                </span>
+                <span className="text-xs font-medium text-slate-800 dark:text-[#F8FAFC] truncate">
+                  {item.title}
+                </span>
+              </div>
+              <span className="rounded-full bg-slate-100 dark:bg-[#0F172A] px-2.5 py-0.5 text-[11px] text-slate-600 dark:text-[#94A3B8] shrink-0">
+                {item.duration}
               </span>
-            </div>
-            <span className="rounded-full bg-slate-100 dark:bg-slate-700 px-2.5 py-0.5 text-[11px] text-slate-600 dark:text-slate-300 shrink-0">
-              {item.duration}
-            </span>
-          </label>
-        ))}
+            </label>
+          ))
+        )}
       </section>
     </>
-  ) : (
-    <div className="flex w-full h-dvh">
-      <p className="my-auto mx-auto text-3xl font-bold">Comming Soon</p>
-    </div>
   );
 };
 

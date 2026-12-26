@@ -1,10 +1,12 @@
 import { app, type IpcMainInvokeEvent } from "electron";
 import { execFile, spawn, type ChildProcess } from "node:child_process";
+import path from "node:path";
 import { promisify } from "node:util";
 import type {
   CancelDownloadPayload,
   CancelDownloadResult,
   DownloadOptions,
+  InspectPlaylistResult,
   InspectUrlResult,
   StartDownloadPayload,
   StartDownloadResult,
@@ -37,7 +39,7 @@ export async function inspectUrl(rawUrl: string): Promise<InspectUrlResult> {
     const { stdout } = await execFileAsync(
       ytdlpPath,
       ["--dump-single-json", "--no-playlist", "--skip-download", url],
-      { timeout: 20000, windowsHide: true, maxBuffer: 10 * 1024 * 1024 },
+      { timeout: 25000, windowsHide: true, maxBuffer: 15 * 1024 * 1024 },
     );
     const info = JSON.parse(stdout);
     return {
@@ -51,6 +53,82 @@ export async function inspectUrl(rawUrl: string): Promise<InspectUrlResult> {
     return {
       ok: false,
       error: err instanceof Error ? err.message : "Failed to inspect URL",
+    };
+  }
+}
+
+export async function inspectPlaylist(
+  rawUrl: string,
+): Promise<InspectPlaylistResult> {
+  const url = rawUrl.trim();
+  if (!url) return { ok: false, error: "Playlist URL is required" };
+
+  const { ytdlp: ytdlpPath } = getBinariesStatus();
+  if (!ytdlpPath) return { ok: false, error: "yt-dlp binary not found" };
+
+  try {
+    const { stdout } = await execFileAsync(
+      ytdlpPath,
+      ["--flat-playlist", "--dump-single-json", "--skip-download", url],
+      { timeout: 30000, windowsHide: true, maxBuffer: 25 * 1024 * 1024 },
+    );
+    const info = JSON.parse(stdout);
+    const rawEntries: Array<Record<string, unknown>> = Array.isArray(
+      info.entries,
+    )
+      ? info.entries
+      : [];
+
+    const entries = rawEntries
+      .filter((entry) => entry && (entry.id || entry.url))
+      .map((entry, idx) => {
+        const videoId = String(entry.id ?? idx + 1);
+        const rawEntryUrl = typeof entry.url === "string" ? entry.url : "";
+        const videoUrl = rawEntryUrl.startsWith("http")
+          ? rawEntryUrl
+          : `https://www.youtube.com/watch?v=${videoId}`;
+
+        const thumbs = Array.isArray(entry.thumbnails)
+          ? (entry.thumbnails as Array<{ url?: string }>)
+          : [];
+        const thumbnail =
+          (typeof entry.thumbnail === "string" && entry.thumbnail) ||
+          thumbs[thumbs.length - 1]?.url ||
+          undefined;
+
+        return {
+          index: idx + 1,
+          id: videoId,
+          title:
+            typeof entry.title === "string" && entry.title.trim()
+              ? entry.title.trim()
+              : `Video #${idx + 1}`,
+          duration:
+            typeof entry.duration_string === "string"
+              ? entry.duration_string
+              : formatDuration(
+                  typeof entry.duration === "number"
+                    ? entry.duration
+                    : undefined,
+                ),
+          url: videoUrl,
+          thumbnail,
+        };
+      });
+
+    if (entries.length === 0) {
+      return { ok: false, error: "No videos found in this playlist" };
+    }
+
+    return {
+      ok: true,
+      title: typeof info.title === "string" ? info.title : "Playlist",
+      entries,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : "Failed to fetch playlist",
     };
   }
 }
@@ -73,7 +151,20 @@ export function buildYtdlpArgs(
   args.push(options.playlist ? "--yes-playlist" : "--no-playlist");
 
   if (options.mode === "audio") {
-    args.push("-x", "--audio-format", options.audioFormat ?? "mp3");
+    const audioFormat = options.audioFormat ?? "mp3";
+    args.push("-x", "--audio-format", audioFormat);
+    if (options.audioBitrate && audioFormat !== "wav") {
+      args.push("--audio-quality", options.audioBitrate.toUpperCase());
+    }
+    if (options.normalizeLoudness) {
+      args.push("--postprocessor-args", "ExtractAudio:-af loudnorm");
+    }
+    if (options.trimStart && options.trimEnd) {
+      args.push(
+        "--download-sections",
+        `*${options.trimStart}-${options.trimEnd}`,
+      );
+    }
   } else {
     const rawQuality = options.quality?.trim();
     let formatSelector = "bv*+ba/b";
@@ -113,6 +204,82 @@ export function buildYtdlpArgs(
   return args;
 }
 
+function startLocalAudioExtract(
+  event: IpcMainInvokeEvent,
+  id: string,
+  inputFile: string,
+  outputDir: string,
+  options: DownloadOptions,
+): StartDownloadResult {
+  const { ffmpeg: ffmpegPath } = getBinariesStatus();
+  if (!ffmpegPath) {
+    return { ok: false, error: "ffmpeg binary not found" };
+  }
+
+  const ext = options.audioFormat ?? "mp3";
+  const baseName = path.basename(inputFile, path.extname(inputFile));
+  const outPath = path.join(outputDir, `${baseName}_extracted.${ext}`);
+
+  const args: string[] = ["-y"];
+  if (options.trimStart) args.push("-ss", options.trimStart);
+  if (options.trimEnd) args.push("-to", options.trimEnd);
+  args.push("-i", inputFile, "-vn");
+
+  if (options.normalizeLoudness) {
+    args.push("-af", "loudnorm");
+  }
+  if (options.audioBitrate && ext !== "wav") {
+    args.push("-b:a", options.audioBitrate);
+  }
+  args.push(outPath);
+
+  const child = spawn(ffmpegPath, args, { windowsHide: true });
+  activeDownloads.set(id, child);
+
+  event.sender.send("download:progress", {
+    id,
+    status: "downloading",
+    percent: 25,
+    speed: "ffmpeg",
+    eta: "--",
+  });
+
+  let stderrBuffer = "";
+  child.stderr?.on("data", (chunk: Buffer) => {
+    stderrBuffer += chunk.toString("utf8");
+  });
+
+  child.on("close", (code) => {
+    activeDownloads.delete(id);
+    if (code === 0) {
+      event.sender.send("download:progress", {
+        id,
+        status: "done",
+        percent: 100,
+      });
+    } else {
+      event.sender.send("download:progress", {
+        id,
+        status: "error",
+        percent: 0,
+        error: stderrBuffer.trim().slice(-240) || `ffmpeg exit code ${code}`,
+      });
+    }
+  });
+
+  child.on("error", (err) => {
+    activeDownloads.delete(id);
+    event.sender.send("download:progress", {
+      id,
+      status: "error",
+      percent: 0,
+      error: err.message,
+    });
+  });
+
+  return { ok: true };
+}
+
 export function startDownload(
   event: IpcMainInvokeEvent,
   payload: StartDownloadPayload,
@@ -124,6 +291,10 @@ export function startDownload(
 
   if (!id || !url) {
     return { ok: false, error: "id and url are required" };
+  }
+
+  if (options.localFile && options.mode === "audio") {
+    return startLocalAudioExtract(event, id, url, outputDir, options);
   }
 
   const { ytdlp: ytdlpPath, ffmpegDir } = getBinariesStatus();
