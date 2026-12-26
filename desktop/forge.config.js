@@ -35,10 +35,10 @@ module.exports = {
     new PublisherGitHub({
       repository: {
         owner: "99aboda99",
-        name: "hamali",
+        name: "7amelli",
       },
       prerelease: false,
-      draft: true,
+      draft: false,
     }),
   ],
   plugins: [

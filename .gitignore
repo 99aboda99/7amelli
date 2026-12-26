@@ -57,3 +57,13 @@ Desktop.ini
 # Testing & coverage
 coverage/
 *.tsbuildinfo
+
+# Capacitor Android & mobile build outputs
+mobile/android/local.properties
+mobile/android/.gradle/
+mobile/android/app/build/
+mobile/android/build/
+mobile/android/captures/
+mobile/android/.idea/
+*.apk
+*.aab
