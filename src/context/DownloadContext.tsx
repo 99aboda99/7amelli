@@ -17,6 +17,10 @@ import type {
   QualityOption,
 } from "../global";
 
+import { isValidHttpUrl, parseTimeToSeconds } from "../utils/validation";
+
+export { isValidHttpUrl, parseTimeToSeconds };
+
 const OUTPUT_DIR_KEY = "hamali.outputDir";
 
 export type AudioFormatUI = "MP3" | "M4A/AAC" | "OPUS" | "WAV";
@@ -43,30 +47,6 @@ export type ToastMessage = {
   message: string;
   type: "error" | "success" | "info";
 };
-
-export function isValidHttpUrl(value: string): boolean {
-  try {
-    const parsed = new URL(value.trim());
-    return parsed.protocol === "http:" || parsed.protocol === "https:";
-  } catch {
-    return false;
-  }
-}
-
-export function parseTimeToSeconds(value: string): number | null {
-  const clean = value.trim();
-  if (!/^\d{1,2}:\d{2}(:\d{2})?$/.test(clean)) return null;
-  const parts = clean.split(":").map(Number);
-  if (parts.some((n) => Number.isNaN(n) || n < 0)) return null;
-  if (parts.length === 2) {
-    const [m, s] = parts;
-    if (s >= 60) return null;
-    return m * 60 + s;
-  }
-  const [h, m, s] = parts;
-  if (m >= 60 || s >= 60) return null;
-  return h * 3600 + m * 60 + s;
-}
 
 type EnqueueItemInput = {
   title: string;
