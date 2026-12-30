@@ -10,7 +10,8 @@ import {
   SubtitlesIcon,
 } from "./components/Icons";
 import { SidebarDownloadsPanel } from "./components/SidebarDownloadsPanel";
-import appIcon from "../assets/images/icon.png";
+import appIconLight from "../assets/images/icon.png";
+import appIconDark from "../assets/images/icon-dark.png";
 import sidebarIcon from "../assets/icons/layout-sidebar.svg";
 import sidebarFillIcon from "../assets/icons/layout-sidebar-fill.svg";
 
@@ -72,10 +73,17 @@ const Sidebar = ({ activePage = "Queue", onSelectPage }: SidebarProps) => {
               className="w-10 h-10 shrink-0 flex items-center justify-center cursor-pointer"
             >
               <img
-                className={`aspect-square object-contain transition-[width,height] duration-200 ${
+                className={`aspect-square object-contain transition-[width,height] duration-200 dark:hidden ${
                   isExpanded ? "w-7 h-7" : "w-8 h-8"
                 }`}
-                src={appIcon}
+                src={appIconLight}
+                alt="Hameli icon"
+              />
+              <img
+                className={`aspect-square object-contain transition-[width,height] duration-200 hidden dark:block ${
+                  isExpanded ? "w-7 h-7" : "w-8 h-8"
+                }`}
+                src={appIconDark}
                 alt="Hameli icon"
               />
             </div>

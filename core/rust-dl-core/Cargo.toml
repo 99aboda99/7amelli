@@ -1,0 +1,30 @@
+[package]
+name = "rust-dl-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+tokio.workspace = true
+tokio-util.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+async-trait.workspace = true
+url.workspace = true
+regex.workspace = true
+sha2.workspace = true
+hex.workspace = true
+ed25519-dalek.workspace = true
+rquickjs.workspace = true
+m3u8-rs.workspace = true
+mp4.workspace = true
+dashmap.workspace = true
+tracing.workspace = true
+bytes.workspace = true
+futures-util.workspace = true
+
+[dev-dependencies]
+tempfile = "3.15"
+rand.workspace = true

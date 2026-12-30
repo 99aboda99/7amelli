@@ -70,3 +70,9 @@ mobile/android/captures/
 mobile/android/.idea/
 *.apk
 *.aab
+
+# Rust core & Expo UI build outputs
+core/target/
+core/.hameli-cache/
+ui/.expo/
+ui/dist-android/
