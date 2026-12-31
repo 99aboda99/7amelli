@@ -42,18 +42,18 @@ jobs:
         env:
           ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_LATEST_HOME }}
         run: |
-          mkdir -p ../ui/android/app/src/main/jniLibs
-          cargo ndk -t arm64-v8a -t x86_64 -o ../ui/android/app/src/main/jniLibs build -p rust-dl-ffi --release
+          mkdir -p ../hamelli-mobile/android/app/src/main/jniLibs
+          cargo ndk -t arm64-v8a -t x86_64 -o ../hamelli-mobile/android/app/src/main/jniLibs build -p rust-dl-ffi --release
 
       - name: Install UI dependencies & run checks
-        working-directory: ui
+        working-directory: hamelli-mobile
         run: |
           npm ci
           npm run typecheck
           npm test
 
       - name: Build Android Release APK
-        working-directory: ui/android
+        working-directory: hamelli-mobile/android
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease -PskipRustBuild=true
@@ -62,7 +62,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: hameli-android-apk
-          path: ui/android/app/build/outputs/apk/release/app-release.apk
+          path: hamelli-mobile/android/app/build/outputs/apk/release/app-release.apk
 
       - name: Attach APK to GitHub Release (if tag provided)
         if: ${{ github.event.inputs.release_tag != '' }}
@@ -70,5 +70,5 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${{ github.event.inputs.release_tag }}"
-          cp ui/android/app/build/outputs/apk/release/app-release.apk "Hameli-${TAG}-android.apk"
+          cp hamelli-mobile/android/app/build/outputs/apk/release/app-release.apk "Hameli-${TAG}-android.apk"
           gh release upload "$TAG" "Hameli-${TAG}-android.apk" --clobber

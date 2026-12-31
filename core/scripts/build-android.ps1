@@ -3,7 +3,7 @@
     Builds `rust-dl-ffi` for Android (arm64-v8a & x86_64) using `cargo-ndk`,
     packages cross-compiled `libffmpeg.so` & `libffprobe.so` into jniLibs,
     and generates TypeScript/JSI bindings via `uniffi-bindgen-react-native`
-    into `../ui/modules/rust-dl-native/`.
+    into `../hamelli-mobile/modules/rust-dl-native/`.
 #>
 
 param(
@@ -14,7 +14,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 $CoreRoot = Resolve-Path "$PSScriptRoot\.."
-$UiRoot = Resolve-Path (Join-Path $CoreRoot "..\ui")
+$UiRoot = Resolve-Path (Join-Path $CoreRoot "..\hamelli-mobile")
 $UiNativeRoot = Join-Path $UiRoot "modules\rust-dl-native"
 $JniLibsDir = Join-Path $UiRoot "android\app\src\main\jniLibs"
 $BindingsOutDir = Join-Path $UiNativeRoot "src\generated"

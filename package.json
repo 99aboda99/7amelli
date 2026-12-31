@@ -6,7 +6,7 @@
     "desktop:make": "npm --prefix desktop run make",
     "desktop:publish": "npm --prefix desktop run release",
     "android:rust": "powershell -ExecutionPolicy Bypass -File core/scripts/build-android.ps1",
-    "android:apk": "npm --prefix ui run android:apk",
-    "android:debug": "npm --prefix ui run android:debug"
+    "android:apk": "npm --prefix hamelli-mobile run android:apk",
+    "android:debug": "npm --prefix hamelli-mobile run android:debug"
   }
 }
