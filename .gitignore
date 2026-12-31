@@ -61,18 +61,19 @@ coverage/
 # Separate private website & dashboard repo
 web-portal/
 
-# Capacitor Android & mobile build outputs
-mobile/android/local.properties
-mobile/android/.gradle/
-mobile/android/app/build/
-mobile/android/build/
-mobile/android/captures/
-mobile/android/.idea/
+# Android package outputs
 *.apk
 *.aab
 
-# Rust core & Expo UI build outputs
+# Rust core & Expo mobile build outputs
 core/target/
 core/.hameli-cache/
-ui/.expo/
-ui/dist-android/
+.expo/
+.gradle/
+.cxx/
+local.properties
+hamelli-mobile/.expo/
+hamelli-mobile/android/.gradle/
+hamelli-mobile/android/app/build/
+hamelli-mobile/android/build/
+hamelli-mobile/android/local.properties

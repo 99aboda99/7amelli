@@ -1,0 +1,42 @@
+{
+  "expo": {
+    "name": "Hameli",
+    "slug": "hameli-rust-mobile",
+    "version": "0.1.0",
+    "icon": "./assets/icon.png",
+    "scheme": "hameli",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": false,
+    "supportsRTL": true,
+    "android": {
+      "package": "com.hameli.downloader",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#0B0F17"
+      },
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_AUDIO"
+      ]
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.hameli.downloader"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Allow Hameli to save downloaded videos and audio to your gallery.",
+          "savePhotosPermission": "Allow Hameli to save downloaded media to your device."
+        }
+      ]
+    ]
+  }
+}

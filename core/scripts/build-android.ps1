@@ -14,13 +14,37 @@ param(
 $ErrorActionPreference = "Stop"
 
 $CoreRoot = Resolve-Path "$PSScriptRoot\.."
-$UiNativeRoot = Join-Path $CoreRoot "..\ui\modules\rust-dl-native"
-$JniLibsDir = Join-Path $UiNativeRoot "android\src\main\jniLibs"
+$UiRoot = Resolve-Path (Join-Path $CoreRoot "..\ui")
+$UiNativeRoot = Join-Path $UiRoot "modules\rust-dl-native"
+$JniLibsDir = Join-Path $UiRoot "android\app\src\main\jniLibs"
 $BindingsOutDir = Join-Path $UiNativeRoot "src\generated"
 
 Write-Host "=== Hameli Rust Core -> Android Build Pipeline ===" -ForegroundColor Cyan
 Write-Host "Core Root: $CoreRoot"
-Write-Host "Target UI Native Module: $UiNativeRoot"
+Write-Host "Target jniLibs: $JniLibsDir"
+
+# Auto-detect ANDROID_NDK_HOME if unset
+if (-not $env:ANDROID_NDK_HOME -or -not (Test-Path (Join-Path $env:ANDROID_NDK_HOME "source.properties"))) {
+    $sdkCandidates = @($env:ANDROID_HOME, $env:ANDROID_SDK_ROOT, "$env:LOCALAPPDATA\Android\Sdk") | Where-Object { $_ -and (Test-Path $_) }
+    foreach ($sdk in $sdkCandidates) {
+        $ndkParent = Join-Path $sdk "ndk"
+        if (Test-Path $ndkParent) {
+            $preferred = Join-Path $ndkParent "26.1.10909125"
+            if (Test-Path (Join-Path $preferred "source.properties")) {
+                $env:ANDROID_NDK_HOME = $preferred
+                break
+            }
+            $latest = Get-ChildItem -Path $ndkParent -Directory | Sort-Object Name -Descending | Where-Object { Test-Path (Join-Path $_.FullName "source.properties") } | Select-Object -First 1
+            if ($latest) {
+                $env:ANDROID_NDK_HOME = $latest.FullName
+                break
+            }
+        }
+    }
+}
+if ($env:ANDROID_NDK_HOME) {
+    Write-Host "Using NDK: $env:ANDROID_NDK_HOME" -ForegroundColor DarkGray
+}
 
 foreach ($tool in @("cargo", "cargo-ndk")) {
     if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) {

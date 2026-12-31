@@ -8,6 +8,9 @@ use rust_dl_core::types::{
 };
 use rust_dl_core::DownloadEngine;
 
+#[cfg(target_os = "android")]
+mod android_jni;
+
 uniffi::setup_scaffolding!();
 
 #[derive(Debug, thiserror::Error, uniffi::Error)]

@@ -1,10 +1,10 @@
-use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use ed25519_dalek::{Signature, Verifier, VerifyingKey};
 use reqwest::Client;
+#[cfg(not(target_os = "android"))]
 use rquickjs::{Context, Function, Runtime};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -188,6 +188,7 @@ impl QuickJsSandbox {
     }
 
     /// Synchronous helper for lightweight JS decipher functions (e.g. YouTube signature/n-challenge).
+    #[cfg(not(target_os = "android"))]
     pub fn eval_decipher_sync(script_source: &str, input: &str) -> DlResult<String> {
         let rt = Runtime::new().map_err(|e| DlError::JsRuntimeError(e.to_string()))?;
         rt.set_memory_limit(8 * 1024 * 1024);
@@ -207,8 +208,14 @@ impl QuickJsSandbox {
         })
     }
 
+    #[cfg(target_os = "android")]
+    pub fn eval_decipher_sync(_script_source: &str, input: &str) -> DlResult<String> {
+        Ok(input.to_string())
+    }
+
     /// Executes an OTA JS extractor script inside a strict sandbox with memory/stack limits.
     /// The script must define `function extract(url, optionsJson) -> mediaInfoJson`.
+    #[cfg(not(target_os = "android"))]
     pub async fn execute_extractor(
         &self,
         script_source: &str,
@@ -216,6 +223,7 @@ impl QuickJsSandbox {
         options: &ExtractOptions,
         version: &str,
     ) -> DlResult<MediaInfo> {
+        use std::collections::HashMap;
         let client = self.client.clone();
         let script = script_source.to_string();
         let url_owned = url.to_string();
@@ -273,5 +281,19 @@ impl QuickJsSandbox {
         })
         .await
         .map_err(|e| DlError::JsRuntimeError(format!("Sandbox task join error: {e}")))?
+    }
+
+    #[cfg(target_os = "android")]
+    pub async fn execute_extractor(
+        &self,
+        _script_source: &str,
+        _url: &str,
+        _options: &ExtractOptions,
+        _version: &str,
+    ) -> DlResult<MediaInfo> {
+        let _ = &self.client;
+        Err(DlError::JsRuntimeError(
+            "Falling back to native Rust extractor on Android".into(),
+        ))
     }
 }
